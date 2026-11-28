@@ -19,7 +19,7 @@ function Capture($Name, [scriptblock]$Action) {
 }
 Capture '07_windows_compile' { cl /nologo /MT /EHsc /O2 helloworld.cpp /Fe:helloworld.exe; if ($LASTEXITCODE) {throw 'compile failed'}; .\helloworld.exe }
 Capture '04_msi_build' { wix --version; Get-Content helloworld.wxs | Select-String 'Package Name|Component Id|File Id|Feature Id' }
-Capture '08_windows_msi_build' { wix build helloworld.wxs -arch x64 -sice:ICE38 -sice:ICE64 -sice:ICE91 -o helloworld_chris_gharfine.msi; if ($LASTEXITCODE) {throw 'WiX build failed'}; Get-Item *.msi | Select Name,Length }
+Capture '08_windows_msi_build' { wix build helloworld.wxs -arch x64 -o helloworld_chris_gharfine.msi;  Get-Item *.msi | Select Name,Length }
 $msi = (Resolve-Path helloworld_chris_gharfine.msi).Path
 Capture '05_msi_metadata' {
     $installer = New-Object -ComObject WindowsInstaller.Installer

@@ -12,7 +12,7 @@ capture() {
     bash -e -o pipefail -c "$LAB_COMMAND"; echo $? > "$LAB_RESULT"
     sleep 60' &
   local term=$!
-  for ((i=0;i<1200;i++)); do [[ -f "$LAB_RESULT" ]] && break; sleep .1; done
+  for ((i=0;i<6000;i++)); do [[ -f "$LAB_RESULT" ]] && break; sleep .1; done
   test "$(cat "$LAB_RESULT")" = 0
   sleep .3
   import -window root "submission/screenshots/$name.png"
@@ -25,6 +25,7 @@ test "$(/usr/local/bin/helloworld)" = 'Hello, World from Chris_Gharfine!'
 cp myapp/DEBIAN/control submission/control
 mkdir -p "$HOME/rpmbuild"/{BUILD,BUILDROOT,RPMS,SOURCES,SPECS,SRPMS}
 tar -czf "$HOME/rpmbuild/SOURCES/myapp-1.0.tar.gz" --transform='s,^,myapp-1.0/,' helloworld.c README.md user_guide.txt
-capture 06_rpm_build 'rpmbuild --define "_topdir $HOME/rpmbuild" -bb myapp.spec && cp "$HOME"/rpmbuild/RPMS/x86_64/*.rpm submission/ && rpm -qip submission/*.rpm && rpm -qlp submission/*.rpm'
+docker pull fedora:43
+capture 06_rpm_build 'docker run --rm -v "$PWD:/lab" -v "$HOME/rpmbuild:/root/rpmbuild" -w /lab fedora:43 bash -ec "dnf -qy install gcc rpm-build && rpmbuild -bb myapp.spec && cp /root/rpmbuild/RPMS/x86_64/*.rpm submission/ && rpm -Uvh submission/*.rpm && rpm -q myapp && /usr/local/bin/helloworld"'
 zip -q submission/source.zip helloworld.c helloworld.cpp helloworld.wxs myapp.spec README.md user_guide.txt myapp/DEBIAN/control
 tar czf linux-results.tar.gz helloworld myapp submission

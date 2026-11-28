@@ -9,13 +9,17 @@
       <Directory Id="ProgramsDir" Name="Programs">
         <Directory Id="INSTALLFOLDER" Name="HelloWorldChrisGharfine">
           <Component Id="Application" Guid="4C602F12-5D51-47B1-86A0-337360FB4E1A">
-            <File Id="HelloExe" Source="helloworld.exe" KeyPath="yes" />
+            <RemoveFolder Id="RemoveAppFolder" On="uninstall" />
+            <File Id="HelloExe" Source="helloworld.exe" />
+            <RegistryValue Root="HKCU" Key="Software\ChrisGharfine\HelloWorld" Name="Application" Type="integer" Value="1" KeyPath="yes" />
           </Component>
           <Component Id="BuildNotes" Guid="29C00980-4689-426F-92DB-66208B886C37">
-            <File Id="Readme" Source="README.md" KeyPath="yes" />
+            <File Id="Readme" Source="README.md" />
+            <RegistryValue Root="HKCU" Key="Software\ChrisGharfine\HelloWorld" Name="Readme" Type="integer" Value="1" KeyPath="yes" />
           </Component>
           <Component Id="UserGuide" Guid="7E756EA9-8916-4E92-86D5-E209842210CF">
-            <File Id="Guide" Source="user_guide.txt" KeyPath="yes" />
+            <File Id="Guide" Source="user_guide.txt" />
+            <RegistryValue Root="HKCU" Key="Software\ChrisGharfine\HelloWorld" Name="Guide" Type="integer" Value="1" KeyPath="yes" />
           </Component>
         </Directory>
       </Directory>
