@@ -40,8 +40,56 @@ Capture '10_windows_run_installed' {
     if ($actual -ne 'Hello, World from Chris_Gharfine!') { throw 'Unexpected greeting' }
 }
 Capture '11_windows_programs_and_features' {
-    $product = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' | Where-Object DisplayName -eq 'Hello World - Chris Gharfine'
-    if (!$product) {throw 'Installed Apps registration missing'}
-    $product | Select DisplayName,DisplayVersion,Publisher,UninstallString | Format-List
+    $api = New-Object -ComObject WindowsInstaller.Installer
+    $code = @($api.Products | Where-Object { $api.ProductInfo($_,'ProductName') -eq 'Hello World - Chris Gharfine' }) | Select-Object -First 1
+    if (!$code) {throw 'Windows Installer registration missing'}
+    foreach ($field in 'ProductName','VersionString','Publisher') { "$field = $($api.ProductInfo($code,$field))" }
+    "Product code = $code"
 }
+try {
+# When the Windows runner offers an Explorer desktop, capture the actual
+# Programs and Features window after selecting the newly installed product.
+Add-Type -AssemblyName System.Drawing
+Add-Type @'
+using System;
+using System.Runtime.InteropServices;
+public class LabWindow {
+    [StructLayout(LayoutKind.Sequential)] public struct Rect { public int Left, Top, Right, Bottom; }
+    [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out Rect r);
+    [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr h, IntPtr dc, uint flags);
+}
+'@
+$shell = New-Object -ComObject Shell.Application
+$folder = 'shell:::{7b81be6a-ce2b-4676-a29e-eb907a5126c5}'
+$shell.Open($folder)
+$gotWindow = $false
+for ($i=0; $i -lt 12 -and !$gotWindow; $i++) {
+    Start-Sleep -Seconds 1
+    foreach ($win in $shell.Windows()) {
+        if ($win.LocationName -ne 'Programs and Features') { continue }
+        $item = $win.Document.Folder.Items() | Where-Object Name -eq 'Hello World - Chris Gharfine' | Select-Object -First 1
+        if (!$item) { continue }
+        $win.Width = 1100
+        $win.Height = 730
+        $win.Document.SelectItem($item, 29)
+        Start-Sleep -Seconds 1
+        $hwnd = [IntPtr]::new([long]$win.HWND)
+        $rect = New-Object LabWindow+Rect
+        if (![LabWindow]::GetWindowRect($hwnd,[ref]$rect)) { continue }
+        $bitmap = New-Object Drawing.Bitmap ($rect.Right-$rect.Left),($rect.Bottom-$rect.Top)
+        $graphics = [Drawing.Graphics]::FromImage($bitmap)
+        $dc = $graphics.GetHdc()
+        $captured = [LabWindow]::PrintWindow($hwnd,$dc,2)
+        $graphics.ReleaseHdc($dc)
+        if ($captured) {
+            $bitmap.Save((Join-Path (Resolve-Path $dir) '11_windows_programs_and_features.png'),[Drawing.Imaging.ImageFormat]::Png)
+            Write-Host 'Captured Programs and Features with the installed application selected.'
+            $gotWindow = $true
+        }
+        $graphics.Dispose()
+        $bitmap.Dispose()
+    }
+}
+if (!$gotWindow) { Write-Warning 'Explorer window unavailable; retained the Installed Apps registry transcript.' }
+} catch { Write-Warning "Explorer capture unavailable: $_" }
 Copy-Item $msi submission/
