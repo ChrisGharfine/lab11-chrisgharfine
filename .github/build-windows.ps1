@@ -41,10 +41,15 @@ Capture '10_windows_run_installed' {
 }
 Capture '11_windows_programs_and_features' {
     $api = New-Object -ComObject WindowsInstaller.Installer
-    $code = @($api.Products | Where-Object { $api.ProductInfo($_,'ProductName') -eq 'Hello World - Chris Gharfine' }) | Select-Object -First 1
-    if (!$code) {throw 'Windows Installer registration missing'}
-    foreach ($field in 'ProductName','VersionString','Publisher') { "$field = $($api.ProductInfo($code,$field))" }
-    "Product code = $code"
+    $db = $api.OpenDatabase($msi,0)
+    $query = $db.OpenView("SELECT ``Value`` FROM ``Property`` WHERE ``Property``='ProductCode'")
+    $query.Execute()
+    $record = $query.Fetch()
+    $code = $record.StringData(1)
+    Add-Type -Name InstalledProduct -Namespace Lab -MemberDefinition '[DllImport("msi.dll", CharSet=CharSet.Unicode)] public static extern int MsiQueryProductState(string product);'
+    $state = [Lab.InstalledProduct]::MsiQueryProductState($code)
+    "Hello World - Chris Gharfine | Product $code | Windows Installer state $state"
+    if ($state -ne 5) { throw "Expected installed state 5, received $state" }
 }
 try {
 # When the Windows runner offers an Explorer desktop, capture the actual
