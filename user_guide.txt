@@ -1,0 +1,23 @@
+Hello World | Chris Gharfine
+Version 1.0
+
+Windows
+Install the MSI using your Windows account. Open PowerShell and run:
+& "$env:LOCALAPPDATA\Programs\HelloWorldChrisGharfine\helloworld.exe"
+
+Debian or Ubuntu (amd64)
+Install the .deb from the submission folder:
+sudo dpkg -i ./helloworld_chris_gharfine.deb
+/usr/local/bin/helloworld
+
+Fedora (x86_64)
+Install the RPM from the submission folder:
+sudo rpm -Uvh ./myapp-1.0-1.x86_64.rpm
+/usr/local/bin/helloworld
+
+Expected output on each system:
+Hello, World from Chris_Gharfine!
+
+The program takes no arguments and exits after printing one line.
+To remove it, use Installed apps on Windows, sudo dpkg -r helloworld-chris-gharfine
+on Debian, or sudo rpm -e myapp on Fedora.

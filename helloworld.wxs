@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="Hello World - Chris Gharfine" Manufacturer="Chris Gharfine"
+           Version="1.0.0" UpgradeCode="A8A0E170-142D-41FE-B417-4E78192824FB"
+           Scope="perUser">
+    <MajorUpgrade DowngradeErrorMessage="A newer version is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="ProgramsDir" Name="Programs">
+        <Directory Id="INSTALLFOLDER" Name="HelloWorldChrisGharfine">
+          <Component Id="Application" Guid="4C602F12-5D51-47B1-86A0-337360FB4E1A">
+            <File Id="HelloExe" Source="helloworld.exe" KeyPath="yes" />
+          </Component>
+          <Component Id="BuildNotes" Guid="29C00980-4689-426F-92DB-66208B886C37">
+            <File Id="Readme" Source="README.md" KeyPath="yes" />
+          </Component>
+          <Component Id="UserGuide" Guid="7E756EA9-8916-4E92-86D5-E209842210CF">
+            <File Id="Guide" Source="user_guide.txt" KeyPath="yes" />
+          </Component>
+        </Directory>
+      </Directory>
+    </StandardDirectory>
+    <Feature Id="Complete" Title="Hello World" Level="1">
+      <ComponentRef Id="Application" />
+      <ComponentRef Id="BuildNotes" />
+      <ComponentRef Id="UserGuide" />
+    </Feature>
+  </Package>
+</Wix>
