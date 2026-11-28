@@ -1,0 +1,9 @@
+Package: helloworld-chris-gharfine
+Version: 1.0-1
+Section: utils
+Priority: optional
+Architecture: amd64
+Maintainer: Chris Gharfine <ChrisGharfine@users.noreply.github.com>
+Description: Console greeting for the AUB packaging lab
+ Prints a personalized greeting and exits. Includes the build notes and user guide.
+
